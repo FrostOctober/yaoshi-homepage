@@ -1,0 +1,9 @@
+node_modules/
+_research/
+_backup/
+release/
+screenshots/
+references/
+*.zip
+*.log
+.DS_Store

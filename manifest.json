@@ -1,0 +1,9 @@
+{
+  "id": "vault-homepage",
+  "name": "曜石主页",
+  "version": "1.6.14",
+  "minAppVersion": "1.8.0",
+  "description": "曜石主页：带三段滚轮舞台、自定义库图、Notion 风格即时查询栏、可互相切换的笔记活跃度热力图与月历，以及可开关动态背景的主页。",
+  "author": "曜石主页",
+  "isDesktopOnly": false
+}

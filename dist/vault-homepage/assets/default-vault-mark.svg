@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="paper" cx="32%" cy="22%" r="88%">
+      <stop offset="0" stop-color="#FFFDF8"/>
+      <stop offset="0.62" stop-color="#F8F1E4"/>
+      <stop offset="1" stop-color="#EDE2CF"/>
+    </radialGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#29413A"/>
+      <stop offset="1" stop-color="#142521"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-120%" width="180%" height="340%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+  </defs>
+
+  <circle cx="128" cy="128" r="124" fill="url(#paper)"/>
+  <circle cx="128" cy="128" r="117" fill="none" stroke="#1C302B" stroke-opacity="0.075" stroke-width="2"/>
+
+  <ellipse cx="128" cy="194" rx="60" ry="9" fill="#273A32" opacity="0.16" filter="url(#soft)"/>
+
+  <!-- An open book: the vault's pages, drawn as a single calm ink silhouette. -->
+  <path d="M128 95 C111 79 86 70 57 74 L57 171 C86 168 111 177 128 192 Z" fill="url(#ink)"/>
+  <path d="M128 95 C145 79 170 70 199 74 L199 171 C170 168 145 177 128 192 Z" fill="url(#ink)"/>
+  <path d="M128 95 V191" fill="none" stroke="#F9F1E4" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Two lines on each page keep it recognisable as a book at small sizes. -->
+  <path d="M75 100 C89 98 105 104 116 113" fill="none" stroke="#F7EEDD" stroke-width="4.5" stroke-linecap="round" opacity="0.7"/>
+  <path d="M75 119 C88 117 101 122 111 129" fill="none" stroke="#F7EEDD" stroke-width="4.5" stroke-linecap="round" opacity="0.42"/>
+  <path d="M181 100 C167 98 151 104 140 113" fill="none" stroke="#F7EEDD" stroke-width="4.5" stroke-linecap="round" opacity="0.7"/>
+  <path d="M181 119 C168 117 155 122 145 129" fill="none" stroke="#F7EEDD" stroke-width="4.5" stroke-linecap="round" opacity="0.42"/>
+
+  <!-- A small terracotta sun: the same accent used by the search caret and highlights. -->
+  <circle cx="168" cy="94" r="11.5" fill="#D97A55"/>
+  <circle cx="168" cy="94" r="11.5" fill="none" stroke="#FFF5E9" stroke-width="2" opacity="0.55"/>
+</svg>
