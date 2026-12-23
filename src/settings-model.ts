@@ -1,5 +1,7 @@
 export type BackgroundMode = 'flow' | 'local' | 'bing';
 export type ActivityView = 'heatmap' | 'calendar';
+/** Zero-based scene index: 0 = cover, 1 = centred home, 2 = split layout. */
+export type OpeningStage = 0 | 1 | 2;
 
 export interface VaultHomeSettings {
   /** Vault-relative image path, an http(s) URL, or empty for the bundled mark. */
@@ -20,6 +22,8 @@ export interface VaultHomeSettings {
   reduceMotion: boolean;
   /** The last activity presentation chosen with the tabs under the search bar. */
   activityView: ActivityView;
+  /** Which scene a newly opened homepage starts on. */
+  openingStage: OpeningStage;
 }
 
 export const DEFAULT_SETTINGS: Readonly<VaultHomeSettings> = Object.freeze({
@@ -35,6 +39,7 @@ export const DEFAULT_SETTINGS: Readonly<VaultHomeSettings> = Object.freeze({
   showClock: true,
   reduceMotion: false,
   activityView: 'heatmap',
+  openingStage: 0,
 });
 
 export const IMAGE_EXTENSIONS = [
@@ -57,6 +62,7 @@ const IMAGE_EXTENSION_SET = new Set<string>(IMAGE_EXTENSIONS);
 const WALLPAPER_EXTENSION_SET = new Set<string>(WALLPAPER_EXTENSIONS);
 const BACKGROUND_MODES = new Set<BackgroundMode>(['flow', 'local', 'bing']);
 const ACTIVITY_VIEWS = new Set<ActivityView>(['heatmap', 'calendar']);
+const OPENING_STAGES = new Set<number>([0, 1, 2]);
 
 function asString(value: unknown, fallback: string): string {
   return typeof value === 'string' ? value : fallback;
@@ -92,6 +98,7 @@ export function sanitizeSettings(raw: unknown): VaultHomeSettings {
   const source = raw && typeof raw === 'object' ? (raw as Partial<Record<keyof VaultHomeSettings, unknown>>) : {};
   const mode = source.backgroundMode;
   const activityView = source.activityView;
+  const openingStage = source.openingStage;
   return {
     vaultImage: asString(source.vaultImage, DEFAULT_SETTINGS.vaultImage).trim(),
     titleOverride: asString(source.titleOverride, DEFAULT_SETTINGS.titleOverride).trim(),
@@ -114,6 +121,10 @@ export function sanitizeSettings(raw: unknown): VaultHomeSettings {
       typeof activityView === 'string' && ACTIVITY_VIEWS.has(activityView as ActivityView)
         ? (activityView as ActivityView)
         : DEFAULT_SETTINGS.activityView,
+    openingStage:
+      typeof openingStage === 'number' && OPENING_STAGES.has(openingStage)
+        ? (openingStage as OpeningStage)
+        : DEFAULT_SETTINGS.openingStage,
   };
 }
 

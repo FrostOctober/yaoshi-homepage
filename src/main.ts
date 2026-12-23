@@ -373,12 +373,16 @@ export default class VaultHomePlugin extends Plugin {
 
   async updateSettings(patch: Partial<VaultHomeSettings>): Promise<void> {
     const previousCover = this.settings.vaultImage;
+    const previousOpeningStage = this.settings.openingStage;
     this.settings = sanitizeSettings({ ...this.settings, ...patch });
     await this.saveData(this.settings);
     if (previousCover !== this.settings.vaultImage) {
       await this.removeStoredPluginCover(previousCover);
     }
     this.forEachHomeView((view) => view.applySettings());
+    if (previousOpeningStage !== this.settings.openingStage) {
+      this.forEachHomeView((view) => view.jumpToOpeningStage());
+    }
   }
 
   /**

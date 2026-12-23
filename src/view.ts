@@ -143,6 +143,7 @@ export class VaultHomeView extends ItemView {
     this.modLabel = /Mac|iPhone|iPad/i.test(navigator.platform) ? '⌘' : 'Ctrl';
     this.buildUi();
     this.ready = true;
+    this.applyStage(this.plugin.settings.openingStage);
     this.updateClock();
     this.applySettings();
     this.clockTimer = window.setInterval(() => this.updateClock(), 1000);
@@ -534,6 +535,21 @@ export class VaultHomeView extends ItemView {
     this.stageIndex = next;
     this.sceneEl.setAttribute('data-vh-act', String(next));
     this.updateScrollHint();
+  }
+
+  /** Apply a changed opening-stage setting to an already mounted homepage. */
+  jumpToOpeningStage(): void {
+    if (!this.ready) return;
+    if (this.wheelIdleTimer !== null) {
+      window.clearTimeout(this.wheelIdleTimer);
+      this.wheelIdleTimer = null;
+    }
+    this.stageAnimations.forEach((animation) => animation.cancel());
+    this.stageAnimations = [];
+    this.stageTransitioning = false;
+    this.wheelLocked = false;
+    this.stageEl.scrollTop = 0;
+    this.applyStage(this.plugin.settings.openingStage);
   }
 
   private wheelOverNestedScroll(target: EventTarget | null, deltaY: number): boolean {

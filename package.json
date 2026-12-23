@@ -1,6 +1,6 @@
 {
   "name": "yaoshi-homepage",
-  "version": "1.6.14",
+  "version": "1.7.0",
   "private": true,
   "description": "曜石主页 — 一个会呼吸的 Obsidian 主页。",
   "scripts": {

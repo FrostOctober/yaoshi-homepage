@@ -31,6 +31,7 @@ test('sanitizeSettings normalizes valid values', () => {
     showClock: false,
     reduceMotion: true,
     activityView: 'calendar',
+    openingStage: 1,
   });
   assert.deepEqual(result, {
     vaultImage: '主页素材/库图.svg',
@@ -45,7 +46,19 @@ test('sanitizeSettings normalizes valid values', () => {
     showClock: false,
     reduceMotion: true,
     activityView: 'calendar',
+    openingStage: 1,
   });
+});
+
+test('opening stage defaults to the cover and accepts only scenes one through three', () => {
+  assert.equal(DEFAULT_SETTINGS.openingStage, 0);
+  assert.equal(sanitizeSettings({}).openingStage, 0);
+  assert.equal(sanitizeSettings({ openingStage: 0 }).openingStage, 0);
+  assert.equal(sanitizeSettings({ openingStage: 1 }).openingStage, 1);
+  assert.equal(sanitizeSettings({ openingStage: 2 }).openingStage, 2);
+  for (const invalid of [-1, 3, 1.5, '2', null, Number.NaN, Number.POSITIVE_INFINITY]) {
+    assert.equal(sanitizeSettings({ openingStage: invalid }).openingStage, 0, String(invalid));
+  }
 });
 
 test('background can be disabled, and missing or malformed values default to enabled', () => {

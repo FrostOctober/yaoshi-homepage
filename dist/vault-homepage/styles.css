@@ -110,6 +110,8 @@
   --vh-search-tray-border: rgba(24, 42, 36, 0.075);
   --vh-search-placeholder: rgba(27, 42, 36, 0.36);
   --vh-search-chip-hover: rgba(255, 255, 255, 0.82);
+  container-name: vh-scene;
+  container-type: inline-size;
 }
 
 .vh-scene[data-vh-tone="dark"] {
@@ -2206,6 +2208,91 @@
 /* --------------------------------------------------------------------------
    Responsive
    -------------------------------------------------------------------------- */
+
+/* Narrow window or a wide window with sidebars open: keep the same homepage
+   usable instead of squeezing the wide split layout into an unreadable column. */
+@container vh-scene (max-width: 1050px) {
+  .vh-scene[data-vh-act="2"] .vh-stage {
+    padding-top: clamp(24px, 7vh, 60px);
+  }
+
+  .vh-scene[data-vh-act="2"] .vh-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 780px;
+  }
+
+  .vh-scene[data-vh-act="2"] .vh-activity {
+    max-width: 740px;
+    margin-top: 19px;
+  }
+
+  .vh-scene[data-vh-act="2"] .vh-activity[data-view="heatmap"] {
+    --vh-heat-size: 22px;
+    --vh-heat-gap: 4px;
+    padding: 20px 22px 12px;
+  }
+
+  .vh-scene[data-vh-act="2"] .vh-activity[data-view="heatmap"] .vh-activity-summary {
+    margin-left: 20px;
+    font-size: 1.7rem;
+    line-height: 1.15;
+  }
+
+  .vh-scene[data-vh-act="2"] .vh-activity[data-view="heatmap"] .vh-activity-switch {
+    margin-top: 2px;
+  }
+
+  .vh-scene[data-vh-act="2"] .vh-activity[data-view="heatmap"] .vh-activity-tab {
+    height: 24px;
+    padding: 0 7px !important;
+    font-size: 0.74rem;
+  }
+
+  .vh-scene[data-vh-act="2"] .vh-activity[data-view="heatmap"] .vh-heatmap-weekdays {
+    margin-top: 25px;
+    font-size: 11.5px;
+    transform: none;
+  }
+
+  .vh-scene[data-vh-act="2"] .vh-activity[data-view="heatmap"] .vh-heatmap-months {
+    height: 20px;
+    margin-bottom: 5px;
+    font-size: 1rem;
+    line-height: 20px;
+  }
+
+  .vh-scene[data-vh-act="2"] .vh-activity[data-view="heatmap"] .vh-heat-cell {
+    border-radius: 6px !important;
+  }
+
+  .vh-scene[data-vh-act="2"] .vh-activity[data-view="heatmap"] .vh-heat-help {
+    width: 20px;
+    height: 20px;
+    font-size: 12.5px;
+  }
+
+  .vh-scene[data-vh-act="2"] .vh-calendar-day {
+    height: 46px;
+    min-height: 46px;
+  }
+
+  /* On a true phone-width pane the fixed 26-week matrix cannot fit. Keep the
+     card inside the pane and let only the week matrix scroll horizontally. */
+  .vh-scene .vh-activity[data-view="heatmap"] .vh-heatmap-wrap {
+    justify-content: flex-start;
+    margin-left: 0;
+    max-width: 100%;
+  }
+
+  .vh-scene .vh-activity[data-view="heatmap"] .vh-heatmap-column {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    padding: 2px 4px 5px;
+  }
+}
 
 @media (max-width: 640px) {
   .vh-stage {

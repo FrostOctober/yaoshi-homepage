@@ -202,7 +202,8 @@ var DEFAULT_SETTINGS = Object.freeze({
   focusSearchOnOpen: true,
   showClock: true,
   reduceMotion: false,
-  activityView: "heatmap"
+  activityView: "heatmap",
+  openingStage: 0
 });
 var IMAGE_EXTENSIONS = [
   "bmp",
@@ -221,6 +222,7 @@ var IMAGE_EXTENSION_SET = new Set(IMAGE_EXTENSIONS);
 var WALLPAPER_EXTENSION_SET = new Set(WALLPAPER_EXTENSIONS);
 var BACKGROUND_MODES = /* @__PURE__ */ new Set(["flow", "local", "bing"]);
 var ACTIVITY_VIEWS = /* @__PURE__ */ new Set(["heatmap", "calendar"]);
+var OPENING_STAGES = /* @__PURE__ */ new Set([0, 1, 2]);
 function asString(value, fallback) {
   return typeof value === "string" ? value : fallback;
 }
@@ -248,6 +250,7 @@ function sanitizeSettings(raw) {
   const source = raw && typeof raw === "object" ? raw : {};
   const mode = source.backgroundMode;
   const activityView = source.activityView;
+  const openingStage = source.openingStage;
   return {
     vaultImage: asString(source.vaultImage, DEFAULT_SETTINGS.vaultImage).trim(),
     titleOverride: asString(source.titleOverride, DEFAULT_SETTINGS.titleOverride).trim(),
@@ -260,7 +263,8 @@ function sanitizeSettings(raw) {
     focusSearchOnOpen: asBoolean(source.focusSearchOnOpen, DEFAULT_SETTINGS.focusSearchOnOpen),
     showClock: asBoolean(source.showClock, DEFAULT_SETTINGS.showClock),
     reduceMotion: asBoolean(source.reduceMotion, DEFAULT_SETTINGS.reduceMotion),
-    activityView: typeof activityView === "string" && ACTIVITY_VIEWS.has(activityView) ? activityView : DEFAULT_SETTINGS.activityView
+    activityView: typeof activityView === "string" && ACTIVITY_VIEWS.has(activityView) ? activityView : DEFAULT_SETTINGS.activityView,
+    openingStage: typeof openingStage === "number" && OPENING_STAGES.has(openingStage) ? openingStage : DEFAULT_SETTINGS.openingStage
   };
 }
 function pickWallpaperPaths(files, folder, excluded = []) {
@@ -537,6 +541,17 @@ var VaultHomeSettingTab = class extends import_obsidian.PluginSettingTab {
     new import_obsidian.Setting(section).setName("启动时打开主页").setDesc("每次打开 Obsidian 时自动进入主页。空白标签会被直接复用，不会打断或替换你正在看的笔记。").addToggle((toggle) => {
       toggle.setValue(settings.openOnStartup).onChange(async (value) => {
         await this.plugin.updateSettings({ openOnStartup: value });
+      });
+    });
+    new import_obsidian.Setting(section).setName("打开主页时固定在第几幕").setDesc(
+      "新打开的主页直接从所选幕开始，不需要滚轮即可看到完整内容。之后仍可自由上下滚动切换；中途切到别的笔记再回来，会保持你当时离开的那一幕。修改这里时，已打开的主页也会立刻跳到所选幕。"
+    ).addDropdown((dropdown) => {
+      dropdown.addOptions({
+        "0": "第 1 幕 · 静封面（只有库图和库名）",
+        "1": "第 2 幕 · 经典主页（完整居中排版）",
+        "2": "第 3 幕 · 分栏视图（左右分栏与日历）"
+      }).setValue(String(settings.openingStage)).onChange(async (value) => {
+        await this.plugin.updateSettings({ openingStage: Number(value) });
       });
     });
     new import_obsidian.Setting(section).setName("进入主页时聚焦查询栏").setDesc("打开主页后光标直接落进查询栏，开始输入即可搜索。任何时候也可以按 Ctrl / ⌘ + K 回来。").addToggle((toggle) => {
@@ -1024,6 +1039,7 @@ var VaultHomeView = class _VaultHomeView extends import_obsidian2.ItemView {
     this.modLabel = /Mac|iPhone|iPad/i.test(navigator.platform) ? "⌘" : "Ctrl";
     this.buildUi();
     this.ready = true;
+    this.applyStage(this.plugin.settings.openingStage);
     this.updateClock();
     this.applySettings();
     this.clockTimer = window.setInterval(() => this.updateClock(), 1e3);
@@ -1370,6 +1386,20 @@ var VaultHomeView = class _VaultHomeView extends import_obsidian2.ItemView {
     this.stageIndex = next;
     this.sceneEl.setAttribute("data-vh-act", String(next));
     this.updateScrollHint();
+  }
+  /** Apply a changed opening-stage setting to an already mounted homepage. */
+  jumpToOpeningStage() {
+    if (!this.ready) return;
+    if (this.wheelIdleTimer !== null) {
+      window.clearTimeout(this.wheelIdleTimer);
+      this.wheelIdleTimer = null;
+    }
+    this.stageAnimations.forEach((animation) => animation.cancel());
+    this.stageAnimations = [];
+    this.stageTransitioning = false;
+    this.wheelLocked = false;
+    this.stageEl.scrollTop = 0;
+    this.applyStage(this.plugin.settings.openingStage);
   }
   wheelOverNestedScroll(target, deltaY) {
     let element = target instanceof Element ? target : null;
@@ -2726,12 +2756,16 @@ var VaultHomePlugin = class extends import_obsidian3.Plugin {
   }
   async updateSettings(patch) {
     const previousCover = this.settings.vaultImage;
+    const previousOpeningStage = this.settings.openingStage;
     this.settings = sanitizeSettings({ ...this.settings, ...patch });
     await this.saveData(this.settings);
     if (previousCover !== this.settings.vaultImage) {
       await this.removeStoredPluginCover(previousCover);
     }
     this.forEachHomeView((view) => view.applySettings());
+    if (previousOpeningStage !== this.settings.openingStage) {
+      this.forEachHomeView((view) => view.jumpToOpeningStage());
+    }
   }
   /**
    * Show the homepage. An empty tab is reused; otherwise an existing note is never replaced.

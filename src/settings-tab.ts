@@ -12,6 +12,7 @@ import {
   isImagePath,
   pickWallpaperPaths,
   type BackgroundMode,
+  type OpeningStage,
 } from './settings-model';
 
 class VaultImagePickerModal extends FuzzySuggestModal<TFile> {
@@ -346,6 +347,24 @@ export class VaultHomeSettingTab extends PluginSettingTab {
         toggle.setValue(settings.openOnStartup).onChange(async (value) => {
           await this.plugin.updateSettings({ openOnStartup: value });
         });
+      });
+
+    new Setting(section)
+      .setName('打开主页时固定在第几幕')
+      .setDesc(
+        '新打开的主页直接从所选幕开始，不需要滚轮即可看到完整内容。之后仍可自由上下滚动切换；中途切到别的笔记再回来，会保持你当时离开的那一幕。修改这里时，已打开的主页也会立刻跳到所选幕。',
+      )
+      .addDropdown((dropdown) => {
+        dropdown
+          .addOptions({
+            '0': '第 1 幕 · 静封面（只有库图和库名）',
+            '1': '第 2 幕 · 经典主页（完整居中排版）',
+            '2': '第 3 幕 · 分栏视图（左右分栏与日历）',
+          })
+          .setValue(String(settings.openingStage))
+          .onChange(async (value) => {
+            await this.plugin.updateSettings({ openingStage: Number(value) as OpeningStage });
+          });
       });
 
     new Setting(section)
